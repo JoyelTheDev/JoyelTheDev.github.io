@@ -1,5 +1,117 @@
 <!DOCTYPE html>
-<html>
-  <head><title>JoyelTheDev</title></head>
-  <body><h1>Hello from JoyelTheDev.github.io</h1></body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JoyelTheDev</title>
+  <style>
+    :root {
+      --bg: #111;
+      --fg: #e5e5e5;
+      --muted: #888;
+      --border: #262626;
+      --link: #fff;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fff;
+        --fg: #111;
+        --muted: #666;
+        --border: #e5e5e5;
+        --link: #000;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 4rem 1.25rem;
+      background: var(--bg);
+      color: var(--fg);
+      font: 15px/1.6 system-ui, -apple-system, sans-serif;
+    }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+    }
+
+    h2 {
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 2.5rem 0 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    p { margin: 0 0 1rem; color: var(--muted); }
+
+    ul { list-style: none; padding: 0; margin: 0; }
+
+    li { margin-bottom: 1rem; }
+
+    li span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--border);
+    }
+
+    a:hover { text-decoration-color: var(--link); }
+
+    .links {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>JoyelTheDev</h1>
+      <p>Developer working on low-level tooling, Java bytecode, and reverse engineering.</p>
+    </header>
+
+    <section>
+      <h2>Projects</h2>
+      <ul>
+        <li>
+          <a href="https://github.com/JoyelTheDev/ZByte">ZByte</a>
+          <span>Java bytecode tooling and analysis.</span>
+        </li>
+        <li>
+          <a href="https://github.com/JoyelTheDev/JByteMod-ReForked">JByteMod-ReForked</a>
+          <span>Bytecode editor and reverse-engineering fork.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Links</h2>
+      <div class="links">
+        <a href="https://github.com/JoyelTheDev">GitHub</a>
+        <a href="mailto:joyelthedev99@gmail.com">Email</a>
+        <a href="https://discord.com/users/1456468331899916314">Discord</a>
+      </div>
+    </section>
+  </main>
+</body>
 </html>
