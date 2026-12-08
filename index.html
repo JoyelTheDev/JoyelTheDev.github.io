@@ -3,115 +3,576 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JoyelTheDev — Low-level tooling, Java bytecode, and reverse engineering.">
   <title>JoyelTheDev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #111;
-      --fg: #e5e5e5;
-      --muted: #888;
-      --border: #262626;
-      --link: #fff;
+      --bg: #0c0c0e;
+      --surface: #141417;
+      --surface-hover: #1b1b20;
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --subtle: #71717a;
+      --border: #27272a;
+      --border-hover: #3f3f46;
+      --tag-bg: #1e1e24;
+      --accent: #e4e4e7;
     }
 
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #fff;
-        --fg: #111;
-        --muted: #666;
-        --border: #e5e5e5;
-        --link: #000;
-      }
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-hover: #f4f4f5;
+      --fg: #18181b;
+      --muted: #52525b;
+      --subtle: #71717a;
+      --border: #e4e4e7;
+      --border-hover: #a1a1aa;
+      --tag-bg: #f4f4f5;
+      --accent: #18181b;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-      margin: 0;
-      padding: 4rem 1.25rem;
       background: var(--bg);
       color: var(--fg);
-      font: 15px/1.6 system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
 
-    main {
-      max-width: 600px;
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 760px;
       margin: 0 auto;
+      padding: 0 1.25rem;
     }
 
-    h1 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      margin: 0 0 0.5rem;
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+    }
+
+    .brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--fg);
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--fg);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      background: var(--surface);
+    }
+
+    .hero-title h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .handle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--subtle);
+    }
+
+    .hero-bio {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 58ch;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+    }
+
+    .btn-primary {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      background: var(--fg);
+      border-color: var(--fg);
+    }
+
+    /* Sections */
+    section {
+      padding: 2.75rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
     }
 
     h2 {
       font-size: 0.8rem;
-      font-weight: 500;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+    }
+
+    .section-link {
+      font-size: 0.825rem;
       color: var(--muted);
-      margin: 2.5rem 0 0.75rem;
-      padding-bottom: 0.4rem;
-      border-bottom: 1px solid var(--border);
     }
 
-    p { margin: 0 0 1rem; color: var(--muted); }
+    .section-link:hover {
+      color: var(--fg);
+    }
 
-    ul { list-style: none; padding: 0; margin: 0; }
-
-    li { margin-bottom: 1rem; }
-
-    li span {
-      display: block;
+    .about-text {
       color: var(--muted);
-      font-size: 0.9rem;
+      max-width: 65ch;
     }
 
-    a {
-      color: var(--link);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      text-decoration-color: var(--border);
+    .about-text p + p {
+      margin-top: 0.9rem;
     }
 
-    a:hover { text-decoration-color: var(--link); }
-
-    .links {
-      display: flex;
+    /* Skills */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 1.25rem;
+    }
+
+    .skill-group h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+
+    .skill-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* Projects Grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-hover);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .arrow {
+      color: var(--subtle);
+      transition: transform 0.15s, color 0.15s;
+    }
+
+    .card:hover .arrow {
+      color: var(--fg);
+      transform: translate(2px, -2px);
+    }
+
+    .card p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 1.15rem;
+    }
+
+    .tags {
+      display: flex;
       flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: var(--tag-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Contact */
+    .contact-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .contact-item:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-hover);
+    }
+
+    .contact-label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .contact-item svg {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0 3rem;
+      font-size: 0.825rem;
+      color: var(--subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .hero { padding: 3rem 0 2.5rem; }
+      .nav-links { gap: 0.9rem; font-size: 0.82rem; }
+      .projects-grid,
+      .skills-grid,
+      .contact-list {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>JoyelTheDev</h1>
-      <p>Developer working on low-level tooling, Java bytecode, and reverse engineering.</p>
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="brand">JoyelTheDev</a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#about">About</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">
+          <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <img class="avatar" src="https://github.com/JoyelTheDev.png" alt="JoyelTheDev">
+        <div class="hero-title">
+          <h1>JoyelTheDev</h1>
+          <span class="handle">@JoyelTheDev</span>
+        </div>
+      </div>
+
+      <p class="hero-bio">
+      Hey i am Joyel Joy and i like music and papecraft.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/JoyelTheDev" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.97 10.97 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <a class="btn" href="https://discord.com/users/1456468331899916314" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.67 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.12c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13 12.3 12.3 0 0 1-1.87.89.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+          Discord
+        </a>
+        <a class="btn" href="mailto:joyelthedev99@gmail.com">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          Email
+        </a>
+      </div>
     </header>
 
-    <section>
-      <h2>Projects</h2>
-      <ul>
-        <li>
-          <a href="https://github.com/JoyelTheDev/ZByte">ZByte</a>
-          <span> A powerful java bytecode deobfuscator.</span>
-        </li>
-        <li>
-          <a href="https://github.com/JoyelTheDev/JByteMod-ReForked">JByteMod-ReForked</a>
-          <span>Bytecode editor/decomplier and reverse-engineering fork.</span>
-        </li>
-      </ul>
+    <!-- About -->
+    <section id="about">
+      <div class="section-header">
+        <h2>About</h2>
+      </div>
+      <div class="about-text">
+        <p>
+          I focus on JVM internals, and bytecode transformation. Most of my time goes into jvm related, and maintaining open-source reverse-engineering utilities.
+        </p>
+        <p>
+          Interested in how programs works.
+        </p>
+      </div>
     </section>
 
-    <section>
-      <h2>Links</h2>
-      <div class="links">
-        <a href="https://github.com/JoyelTheDev">GitHub</a>
-        <a href="mailto:joyelthedev99@gmail.com">Email</a>
-        <a href="https://discord.com/users/1456468331899916314">Discord</a>
+    <section id="skills">
+      <div class="section-header">
+        <h2>Focus &amp; Stack</h2>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-group">
+          <h3>Core</h3>
+          <ul class="skill-list">
+            <li>Java &amp; JVM Internals</li>
+            <li>Bytecode / Classfiles</li>
+            <li>C / C++ &amp; JNI</li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h3>Tooling &amp; RE</h3>
+          <ul class="skill-list">
+            <li> ASM Transformations</li>
+            <li>Obfuscation &amp; Deobfuscation</li>
+            <li>Static &amp; Control-Flow Analysis</li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h3>Ecosystem</h3>
+          <ul class="skill-list">
+            <li>Minecraft / Fabric Modding</li>
+            <li>Anti-Cheat &amp; Security</li>
+            <li>Gradle, Git, Maven &amp; Linux</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    
+    <section id="projects">
+      <div class="section-header">
+        <h2>Projects</h2>
+        <a class="section-link" href="https://github.com/JoyelTheDev?tab=repositories" target="_blank" rel="noopener">All repositories &rarr;</a>
+      </div>
+      <div class="projects-grid">
+        <a class="card" href="https://github.com/JoyelTheDev/ZByte" target="_blank" rel="noopener">
+          <div>
+            <div class="card-top">
+              <h3>ZByte</h3>
+              <span class="arrow">&#8599;</span>
+            </div>
+            <p>A powerful Java bytecode deobfuscator built for cleaning and analyzing protected JARs.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">Java</span>
+            <span class="tag">ASM</span>
+            <span class="tag">Deobfuscation</span>
+          </div>
+        </a>
+
+        <a class="card" href="https://github.com/JoyelTheDev/JByteMod-ReForked" target="_blank" rel="noopener">
+          <div>
+            <div class="card-top">
+              <h3>JByteMod-ReForked</h3>
+              <span class="arrow">&#8599;</span>
+            </div>
+            <p>Bytecode editor, decompiler, and reverse-engineering fork for inspecting and patching classfiles.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">Java</span>
+            <span class="tag">Bytecode</span>
+            <span class="tag">Reverse Engineering</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-header">
+        <h2>Contact</h2>
+      </div>
+      <div class="contact-list">
+        <a class="contact-item" href="https://github.com/JoyelTheDev" target="_blank" rel="noopener">
+          <span class="contact-label">GitHub</span>
+          <span class="arrow">&#8599;</span>
+        </a>
+        <a class="contact-item" href="https://discord.com/users/1456468331899916314" target="_blank" rel="noopener">
+          <span class="contact-label">Discord</span>
+          <span class="arrow">&#8599;</span>
+        </a>
+        <a class="contact-item" href="mailto:joyelthedev99@gmail.com">
+          <span class="contact-label">Email</span>
+          <span class="arrow">&#8599;</span>
+        </a>
       </div>
     </section>
   </main>
+
+  <footer class="container">
+    <span>&copy; 2026 JoyelTheDev</span>
+    <span>Hosted on GitHub Pages</span>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+
+    const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+    const moon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+
+    function setTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      icon.innerHTML = theme === 'dark' ? sun : moon;
+    }
+
+    const saved = localStorage.getItem('theme') ||
+      (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    setTheme(saved);
+
+    btn.addEventListener('click', () => {
+      setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  </script>
 </body>
 </html>
